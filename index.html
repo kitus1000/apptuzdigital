@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apptuz Digital | Desarrollo de Apps con IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepbg: '#050B14',
+                        neon: '#00F0FF',
+                        purpleglow: '#8A2BE2',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        heading: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@500;700&display=swap');
+
+        body {
+            background-color: #050B14;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(10, 15, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1rem;
+        }
+
+        .glass-nav {
+            background: rgba(5, 11, 20, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Glowing text effects */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(0, 240, 255, 0.5);
+        }
+
+        /* Enhanced reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-scale {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal-scale.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Hover effect for cards */
+        .card-glow:hover {
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #050B14;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(138, 43, 226, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00F0FF;
+        }
+
+        /* Splash Screen Portada */
+        #splash-screen {
+            transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+        }
+
+        .splash-hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-line {
+            width: 0;
+            height: 2px;
+            background: #00F0FF;
+            animation: loadLine 1.5s ease-in-out forwards;
+        }
+
+        @keyframes loadLine {
+            0% {
+                width: 0;
+                opacity: 1;
+            }
+
+            80% {
+                width: 200px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 200px;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="antialiased selection:bg-neon selection:text-deepbg relative font-sans">
+
+    <!-- Portada / Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 bg-deepbg z-[9999] flex flex-col items-center justify-center">
+        <div
+            class="w-16 h-16 mb-6 rounded bg-gradient-to-tr from-purpleglow to-neon flex items-center justify-center animate-bounce">
+            <i class="fa-solid fa-cube text-white text-3xl"></i>
+        </div>
+        <h1 class="font-heading font-bold text-3xl md:text-4xl tracking-[0.2em] text-white mb-4 text-center px-4">APPTUZ
+            DIGITAL</h1>
+        <p class="text-neon text-sm tracking-widest uppercase mb-8 text-center">Iniciando Ecosistema...</p>
+        <div class="h-[2px] w-[200px] bg-gray-800 rounded overflow-hidden">
+            <div class="loader-line"></div>
+        </div>
+    </div>
+
+    <!-- Background Animation Canvas -->
+    <canvas id="particle-canvas" class="fixed top-0 left-0 w-full h-full -z-10 opacity-40 pointer-events-none"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <div
+                        class="w-8 h-8 rounded bg-gradient-to-tr from-purpleglow to-neon flex items-center justify-center">
+                        <i class="fa-solid fa-cube text-white"></i>
+                    </div>
+                    <span class="font-heading font-bold text-xl md:text-2xl tracking-wider text-white">APPTUZ
+                        DIGITAL</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio"
+                        class="text-gray-300 hover:text-neon transition text-sm uppercase tracking-wide">Inicio</a>
+                    <a href="#tecnologia"
+                        class="text-gray-300 hover:text-neon transition text-sm uppercase tracking-wide">Tecnología</a>
+                    <a href="#software"
+                        class="text-gray-300 hover:text-neon transition text-sm uppercase tracking-wide font-bold border-b border-neon/50">Software</a>
+                    <a href="#negociar"
+                        class="text-gray-300 hover:text-neon transition text-sm uppercase tracking-wide">Negociar</a>
+                    <button onclick="document.getElementById('game-modal').classList.remove('hidden'); initGame();"
+                        class="px-4 py-1 bg-neon/10 border border-neon/30 text-neon rounded-full hover:bg-neon hover:text-deepbg transition-all text-[10px] font-bold uppercase tracking-widest">
+                        <i class="fa-solid fa-gamepad mr-1"></i> Minijuego
+                    </button>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass-panel mx-4 mb-4">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#inicio" class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-neon">Inicio</a>
+                <a href="#tecnologia"
+                    class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-neon">Tecnología</a>
+                <a href="#software" class="block px-3 py-2 text-base font-medium text-neon font-bold">Software</a>
+                <a href="#negociar"
+                    class="block px-3 py-2 text-base font-medium text-gray-300 hover:text-neon">Negociar</a>
+                <button onclick="document.getElementById('game-modal').classList.remove('hidden'); initGame();"
+                    class="w-full mt-2 px-3 py-2 bg-neon/10 text-neon text-left font-bold rounded-md">
+                    <i class="fa-solid fa-gamepad mr-2"></i> MINIJUEGO
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden min-h-screen flex items-center">
+        <!-- Abstract glowing orbs -->
+        <div
+            class="absolute top-1/4 left-1/4 w-96 h-96 bg-purpleglow rounded-full mix-blend-screen filter blur-[120px] opacity-30 animate-pulse pointer-events-none">
+        </div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon rounded-full mix-blend-screen filter blur-[120px] opacity-20 pointer-events-none"
+            style="animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite reverse;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <span class="text-neon font-semibold tracking-widest uppercase text-sm mb-4 block">Evolución de Software
+                para tu Negocio</span>
+            <h1 class="text-5xl md:text-7xl font-heading font-bold mb-6 leading-tight">
+                Aplicaciones Inteligentes <br />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-neon to-purpleglow text-glow">Sin
+                    Límites</span>
+            </h1>
+
+            <p class="mt-4 text-xl text-gray-400 max-w-3xl mx-auto mb-8 font-light">
+                En Apptuz Digital diseñamos y desarrollamos el ecosistema digital exacto que tu empresa necesita. Desde
+                plataformas en la nube hasta software potente de escritorio.
+            </p>
+
+            <!-- ¿A qué nos dedicamos? Badges -->
+            <div class="flex flex-wrap justify-center gap-4 mb-12">
+                <div
+                    class="glass-panel px-5 py-3 flex items-center gap-3 text-sm font-semibold text-gray-300 hover:-translate-y-1 hover:border-neon hover:text-white transition-all duration-300 shadow-[0_0_10px_rgba(0,0,0,0.5)] cursor-default">
+                    <i class="fa-brands fa-chrome text-neon text-xl"></i> Apps Web
+                </div>
+                <div
+                    class="glass-panel px-5 py-3 flex items-center gap-3 text-sm font-semibold text-gray-300 hover:-translate-y-1 hover:border-blue-400 hover:text-white transition-all duration-300 shadow-[0_0_10px_rgba(0,0,0,0.5)] cursor-default">
+                    <i class="fa-brands fa-windows text-blue-400 text-xl"></i> Programas Windows
+                </div>
+                <div
+                    class="glass-panel px-5 py-3 flex items-center gap-3 text-sm font-semibold text-gray-300 hover:-translate-y-1 hover:border-red-500 hover:text-white transition-all duration-300 shadow-[0_0_10px_rgba(0,0,0,0.5)] cursor-default">
+                    <i class="fa-brands fa-java text-red-500 text-xl"></i> Aplicaciones Java
+                </div>
+                <div
+                    class="glass-panel px-5 py-3 flex items-center gap-3 text-sm font-semibold text-gray-300 hover:-translate-y-1 hover:border-green-400 hover:text-white transition-all duration-300 shadow-[0_0_10px_rgba(0,0,0,0.5)] cursor-default">
+                    <i class="fa-brands fa-android text-green-400 text-xl"></i> Apps Android
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="#negociar"
+                    class="px-8 py-4 bg-white text-deepbg font-bold rounded-lg hover:bg-neon transition-all duration-300 transform hover:scale-105 shadow-[0_0_20px_rgba(0,240,255,0.3)]">
+                    Iniciar Propuesta
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI & Technology Section -->
+    <section id="tecnologia" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h2 class="text-3xl md:text-5xl font-heading font-bold mb-4">La Alquimia de la <span
+                        class="text-purpleglow">IA</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">¿Cómo convertimos el caos de datos en una aplicación
+                    perfecta? Así funciona nuestro motor de integración.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-panel p-8 reveal hover:-translate-y-2 transition-transform duration-300 group">
+                    <div
+                        class="w-14 h-14 rounded-full bg-blue-900/50 flex items-center justify-center mb-6 border border-blue-500/30 group-hover:border-neon transition-colors">
+                        <i class="fa-solid fa-network-wired text-2xl text-neon"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Múltiples Fuentes</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Conectamos APIs dispersas, bases de datos heredadas y flujos de información externos en un solo
+                        núcleo centralizado, eliminando los cuellos de botella de tu empresa.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-panel p-8 reveal hover:-translate-y-2 transition-transform duration-300 group"
+                    style="transition-delay: 100ms;">
+                    <div
+                        class="w-14 h-14 rounded-full bg-purple-900/50 flex items-center justify-center mb-6 border border-purple-500/30 group-hover:border-purpleglow transition-colors">
+                        <i class="fa-solid fa-brain text-2xl text-purpleglow"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Motor de IA</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Nuestros algoritmos procesan, limpian y analizan la información cruda. La IA interpreta el
+                        contexto y automatiza la toma de decisiones dentro de la aplicación.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-panel p-8 reveal hover:-translate-y-2 transition-transform duration-300 group"
+                    style="transition-delay: 200ms;">
+                    <div
+                        class="w-14 h-14 rounded-full bg-emerald-900/50 flex items-center justify-center mb-6 border border-emerald-500/30 group-hover:border-emerald-400 transition-colors">
+                        <i class="fa-solid fa-mobile-screen text-2xl text-emerald-400"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">App Funcional Única</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        El resultado es una interfaz limpia, presentable y fácil de entender. Toda la complejidad queda
+                        oculta; el usuario final solo ve fluidez y resultados inmediatos.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Visualization Diagram -->
+            <div class="mt-16 glass-panel p-6 md:p-12 reveal flex flex-col items-center">
+                <p class="text-sm text-gray-400 uppercase tracking-wider mb-8">Flujo de Arquitectura Apptuz Digital</p>
+                <div class="flex flex-col md:flex-row items-center gap-4 md:gap-8 w-full max-w-4xl justify-between">
+                    <div class="flex flex-col gap-3 w-full md:w-1/3">
+                        <div class="px-4 py-3 bg-gray-800/50 rounded border border-gray-700 text-center text-sm"><i
+                                class="fa-brands fa-aws text-orange-400 mr-2"></i> Cloud Data</div>
+                        <div class="px-4 py-3 bg-gray-800/50 rounded border border-gray-700 text-center text-sm"><i
+                                class="fa-solid fa-database text-blue-400 mr-2"></i> CRM Local</div>
+                        <div class="px-4 py-3 bg-gray-800/50 rounded border border-gray-700 text-center text-sm"><i
+                                class="fa-solid fa-globe text-green-400 mr-2"></i> APIs Externas</div>
+                    </div>
+
+                    <div class="hidden md:flex text-gray-500 text-2xl"><i class="fa-solid fa-angles-right"></i></div>
+                    <div class="md:hidden text-gray-500 text-2xl my-4"><i class="fa-solid fa-angles-down"></i></div>
+
+                    <div
+                        class="w-32 h-32 rounded-full border-2 border-purpleglow flex items-center justify-center relative shadow-[0_0_30px_rgba(138,43,226,0.3)] animate-[spin_10s_linear_infinite]">
+                        <div
+                            class="absolute inset-0 rounded-full border-t-2 border-neon animate-[spin_5s_linear_infinite_reverse]">
+                        </div>
+                        <i class="fa-solid fa-microchip text-4xl text-white animate-none"
+                            style="animation: none !important; transform: rotate(0deg) !important;"></i>
+                    </div>
+
+                    <div class="hidden md:flex text-gray-500 text-2xl"><i class="fa-solid fa-angles-right"></i></div>
+                    <div class="md:hidden text-gray-500 text-2xl my-4"><i class="fa-solid fa-angles-down"></i></div>
+
+                    <div class="w-full md:w-1/3">
+                        <div class="glass-panel p-6 border-neon/50 relative overflow-hidden group">
+                            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-neon to-purpleglow">
+                            </div>
+                            <h4 class="text-lg font-bold text-center mb-2">App Final</h4>
+                            <p class="text-xs text-center text-gray-400">Rápida, intuitiva y centralizada.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Software & Solutions Section -->
+    <section id="software" class="py-24 relative overflow-hidden bg-gradient-to-b from-deepbg to-[#080d1a]">
+        <!-- Decorative elements -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-neon/10 rounded-full blur-[100px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-purpleglow/10 rounded-full blur-[100px] pointer-events-none">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 reveal">
+                <div>
+                    <span class="text-neon font-bold tracking-widest uppercase text-xs mb-2 block">Premium
+                        Solutions</span>
+                    <h2 class="text-4xl md:text-6xl font-heading font-bold mb-4">Nuestros <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-neon to-purpleglow">Programas</span>
+                    </h2>
+                    <p class="text-gray-400 max-w-xl">Software de alto rendimiento diseñado para escalar tu operación.
+                        Listos para implementar y personalizar.</p>
+                </div>
+                <div class="mt-6 md:mt-0 glass-panel px-6 py-4 flex items-center gap-4 reveal-scale">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-500 uppercase font-bold tracking-tighter">Modelos Flexibles</p>
+                        <p class="text-2xl font-heading font-bold text-white">Renta o <span
+                                class="text-neon text-glow">Venta</span></p>
+                        <p class="text-[10px] text-gray-400">Desde $800 / mes</p>
+                    </div>
+                    <div class="w-px h-10 bg-gray-800"></div>
+                    <i class="fa-solid fa-handshake text-neon text-xl animate-pulse"></i>
+                </div>
+            </div>
+
+            <!-- Featured App: RH-System -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-24">
+                <div class="lg:col-span-5 reveal-left">
+                    <div class="relative group">
+                        <div
+                            class="absolute -inset-1 bg-gradient-to-r from-neon to-purpleglow rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000">
+                        </div>
+                        <div
+                            class="relative glass-panel p-8 md:p-12 overflow-hidden card-glow transition-all duration-500">
+                            <div class="flex items-center gap-4 mb-8">
+                                <div
+                                    class="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+                                    <i class="fa-solid fa-folder-open text-white text-3xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-3xl font-heading font-bold text-white">RH-System</h3>
+                                    <p class="text-orange-400 text-xs font-bold tracking-widest uppercase">El Expediente
+                                        Digital</p>
+                                </div>
+                            </div>
+
+                            <p class="text-gray-300 mb-8 leading-relaxed">
+                                Software integral para Recursos Humanos. Centraliza la información de tus colaboradores,
+                                controla asistencia y genera pre-nómina de forma profesional.
+                                <span class="text-neon font-semibold">Plataforma Web compatible con cualquier
+                                    navegador.</span>
+                            </p>
+
+                            <div class="space-y-4 mb-8">
+                                <div class="flex items-start gap-4">
+                                    <div
+                                        class="mt-1 w-5 h-5 rounded-full bg-neon/10 border border-neon/30 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-check text-[10px] text-neon"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-400"><span class="text-white font-semibold">Expediente
+                                            Digital:</span> Datos personales, laborales y bancarios organizados.</p>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div
+                                        class="mt-1 w-5 h-5 rounded-full bg-neon/10 border border-neon/30 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-mobile-screen-button text-[10px] text-neon"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-400"><span
+                                            class="text-white font-semibold">Kiosko/Checador:</span> Registro por QR
+                                        compatible exclusivamente con <span class="text-white font-bold">Android</span>.
+                                    </p>
+                                </div>
+                                <div class="flex items-start gap-4">
+                                    <div
+                                        class="mt-1 w-5 h-5 rounded-full bg-neon/10 border border-neon/30 flex items-center justify-center shrink-0">
+                                        <i class="fa-solid fa-check text-[10px] text-neon"></i>
+                                    </div>
+                                    <p class="text-sm text-gray-400"><span
+                                            class="text-white font-semibold">Pre-nómina:</span> Cálculo automatizado de
+                                        horas extra e incidencias.</p>
+                                </div>
+                            </div>
+
+                            <button onclick="document.getElementById('rh-modal').classList.remove('hidden')"
+                                class="w-full py-4 bg-white text-deepbg font-bold rounded-lg hover:bg-neon transition-all duration-300 transform hover:scale-[1.02] active:scale-95 shadow-lg">
+                                Explorar Funcionalidades
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 reveal-right">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4 animate-float">
+                            <div
+                                class="glass-panel overflow-hidden aspect-[4/3] relative group group-hover:border-neon/50 transition-all duration-500">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-deepbg via-transparent to-transparent z-10">
+                                </div>
+                                <div class="absolute bottom-4 left-4 z-20">
+                                    <p class="text-[10px] font-bold text-neon uppercase tracking-tighter">Dashboard
+                                        Operativo</p>
+                                </div>
+                                <img src="dashboard_expediente.png" alt="Dashboard El Expediente"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            </div>
+                            <div
+                                class="glass-panel overflow-hidden aspect-video relative group group-hover:border-purpleglow/50 transition-all duration-500">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-deepbg via-transparent to-transparent z-10">
+                                </div>
+                                <div class="absolute bottom-4 left-4 z-20">
+                                    <p class="text-[10px] font-bold text-purpleglow uppercase tracking-tighter">Control
+                                        de Asistencia (Android)</p>
+                                </div>
+                                <img src="checador_1.png" alt="Checador Android"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            </div>
+                        </div>
+                        <div class="space-y-4 pt-8 animate-float-delayed">
+                            <div
+                                class="glass-panel overflow-hidden aspect-video relative group group-hover:border-neon/50 transition-all duration-500">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-deepbg via-transparent to-transparent z-10">
+                                </div>
+                                <div class="absolute bottom-4 left-4 z-20">
+                                    <p class="text-[10px] font-bold text-neon uppercase tracking-tighter">Monitor de
+                                        Asistencia Web</p>
+                                </div>
+                                <img src="asistencia_visual.png" alt="Monitor Asistencia"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            </div>
+                            <div
+                                class="glass-panel overflow-hidden aspect-[4/3] relative group group-hover:border-purpleglow/50 transition-all duration-500">
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-t from-deepbg via-transparent to-transparent z-10">
+                                </div>
+                                <div class="absolute bottom-4 left-4 z-20">
+                                    <p class="text-[10px] font-bold text-purpleglow uppercase tracking-tighter">
+                                        Pre-Nómina Ejecutiva</p>
+                                </div>
+                                <img src="prenomina_ejecutiva.png" alt="Pre-nómina"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+                @keyframes float {
+
+                    0%,
+                    100% {
+                        transform: translateY(0);
+                    }
+
+                    50% {
+                        transform: translateY(-20px);
+                    }
+                }
+
+                .animate-float {
+                    animation: float 6s ease-in-out infinite;
+                }
+
+                .animate-float-delayed {
+                    animation: float 6s ease-in-out infinite;
+                    animation-delay: 2s;
+                }
+            </style>
+        </div>
+
+        <!-- RH-System Details Modal -->
+        <div id="rh-modal" class="fixed inset-0 z-[60] hidden overflow-y-auto px-4 py-12">
+            <div class="fixed inset-0 bg-deepbg/90 backdrop-blur-xl transition-opacity"
+                onclick="this.parentElement.classList.add('hidden')"></div>
+
+            <div
+                class="relative max-w-5xl mx-auto glass-panel border border-white/10 shadow-2xl overflow-hidden reveal-scale active">
+                <div class="absolute top-4 right-4 z-30">
+                    <button onclick="document.getElementById('rh-modal').classList.add('hidden')"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i class="fa-solid fa-xmark text-white"></i>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2">
+                    <div class="p-8 md:p-12 bg-white/5 border-r border-white/5">
+                        <div
+                            class="w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-600 flex items-center justify-center mb-6">
+                            <i class="fa-solid fa-folder-open text-white text-4xl"></i>
+                        </div>
+                        <h2 class="text-4xl font-heading font-bold mb-4">RH-System</h2>
+                        <p class="text-neon font-bold text-sm tracking-widest uppercase mb-8">Gestión Institucional de
+                            Recursos Humanos</p>
+
+                        <p class="text-gray-400 mb-8 leading-relaxed">
+                            Diseñado para empresas que necesitan orden y rapidez. Centraliza información, controla
+                            asistencia en tiempo real y automatiza la papelería laboral con el poder de la tecnología
+                            moderna.
+                            <br><br>
+                            <span class="text-white font-bold italic">Compatible con cualquier navegador de internet
+                                (App Web) y dispositivos Android (Módulo Checador).</span>
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-4 mb-8">
+                            <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                                <p class="text-2xl font-bold text-white mb-1">Web</p>
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Multi-navegador</p>
+                            </div>
+                            <div class="p-4 bg-white/5 rounded-xl border border-white/5">
+                                <p class="text-2xl font-bold text-white mb-1">Android</p>
+                                <p class="text-[10px] text-gray-500 uppercase font-bold">Kiosko/Checador</p>
+                            </div>
+                        </div>
+
+                        <a href="#negociar" onclick="document.getElementById('rh-modal').classList.add('hidden')"
+                            class="inline-flex items-center gap-2 text-neon font-bold hover:gap-4 transition-all">
+                            Solicitar demostración guiada <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <div class="p-8 md:p-12 overflow-y-auto max-h-[70vh] lg:max-h-none">
+                        <h3 class="text-xl font-bold mb-6 flex items-center gap-3">
+                            <span class="w-1 h-6 bg-neon"></span> Características Principales
+                        </h3>
+
+                        <div class="space-y-8">
+                            <div class="group">
+                                <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-user-tie text-neon text-sm"></i> Perfil y Expediente Digital
+                                </h4>
+                                <p class="text-sm text-gray-400 leading-relaxed">Gestión centralizada de expedientes con
+                                    perfiles detallados por colaborador. Control de datos personales, médicos y
+                                    laborales.</p>
+                            </div>
+
+                            <div class="group">
+                                <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-desktop text-neon text-sm"></i> Monitor de Asistencia Visual
+                                </h4>
+                                <p class="text-sm text-gray-400 leading-relaxed">Visualización en tiempo real del
+                                    estatus de la plantilla (Laborando, Comida, Fuera) con interfaz intuitiva
+                                    multi-navegador.</p>
+                            </div>
+
+                            <div class="group">
+                                <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-file-invoice-dollar text-neon text-sm"></i> Pre-nómina
+                                    Ejecutiva
+                                </h4>
+                                <p class="text-sm text-gray-400 leading-relaxed">Cálculo automatizado de incidencias,
+                                    horas extra y días festivos. Generación de reportes listos para administración.</p>
+                            </div>
+
+                            <div class="group">
+                                <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-calendar-days text-neon text-sm"></i> Calendario Operativo
+                                </h4>
+                                <p class="text-sm text-gray-400 leading-relaxed">Control gráfico de asistencias
+                                    mensuales por empleado. Identificación rápida de patrones y faltas.</p>
+                            </div>
+
+                            <div class="group">
+                                <h4 class="text-white font-bold mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-mobile-screen-button text-neon text-sm"></i> App Checador
+                                    (Android)
+                                </h4>
+                                <p class="text-sm text-gray-400 leading-relaxed">Módulo de kiosko táctil para registro
+                                    por QR. Sincronización inmediata con la base de datos central sin necesidad de PC.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Project Contact Room (Hidden old section) -->
+
+    <!-- Negotiation / Contact Room -->
+    <section id="negociar" class="py-24 relative overflow-hidden">
+        <!-- Abstract shape -->
+        <div
+            class="absolute right-0 top-0 w-1/2 h-full bg-gradient-to-l from-neon/10 to-transparent pointer-events-none transform skew-x-12 translate-x-32">
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="glass-panel p-8 md:p-16 border-t-4 border-t-neon reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-heading font-bold mb-6">Mesa de <br /><span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-neon to-white">Negociación</span>
+                        </h2>
+                        <p class="text-gray-400 mb-8 text-lg">
+                            ¿Tu empresa necesita algo específico? No vendemos plantillas, desarrollamos soluciones
+                            corporativas. Cuéntanos tu problema, analizamos la viabilidad y diseñamos la
+                            arquitectura.
+                        </p>
+                        <ul class="space-y-4 mb-8">
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <i class="fa-solid fa-check text-neon"></i> Análisis de requerimientos sin costo.
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <i class="fa-solid fa-check text-neon"></i> Propuesta de arquitectura IA.
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-300">
+                                <i class="fa-solid fa-check text-neon"></i> Tiempos y presupuestos transparentes.
+                            </li>
+                        </ul>
+                        <div class="flex gap-4">
+                            <a href="#"
+                                class="w-12 h-12 rounded-full glass-panel flex items-center justify-center hover:bg-neon hover:text-deepbg transition-colors"><i
+                                    class="fa-brands fa-linkedin-in"></i></a>
+                            <a href="#"
+                                class="w-12 h-12 rounded-full glass-panel flex items-center justify-center hover:bg-neon hover:text-deepbg transition-colors"><i
+                                    class="fa-regular fa-envelope"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="bg-deepbg/50 p-8 rounded-xl border border-gray-800 relative overflow-hidden">
+
+                        <!-- Mensaje de Éxito Oculto (Aparece tras enviar) -->
+                        <div id="form-success"
+                            class="hidden absolute inset-0 bg-deepbg/95 backdrop-blur-md flex flex-col items-center justify-center z-20 border border-neon/30 rounded-xl transition-all duration-500">
+                            <i class="fa-solid fa-circle-check text-6xl text-neon mb-4"></i>
+                            <h3 class="text-2xl font-bold text-white mb-2">¡Propuesta Enviada!</h3>
+                            <p class="text-gray-400 text-sm text-center px-6 mb-6">Hemos recibido tu mensaje. Nos
+                                pondremos en contacto pronto.</p>
+                            <button
+                                onclick="document.getElementById('form-success').classList.add('hidden'); document.getElementById('contact-form').reset();"
+                                class="px-6 py-2 glass-panel hover:bg-gray-800 text-white text-sm transition-colors">Enviar
+                                otra propuesta</button>
+                        </div>
+
+                        <form id="contact-form" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label
+                                        class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Nombre
+                                        / Empresa</label>
+                                    <input type="text" name="nombre"
+                                        class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors"
+                                        placeholder="Ej. Acme Corp" required>
+                                </div>
+                                <div>
+                                    <label
+                                        class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Correo
+                                        Electrónico</label>
+                                    <input type="email" name="email"
+                                        class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors"
+                                        placeholder="ceo@empresa.com" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">Tipo
+                                    de Solución</label>
+                                <select name="tipo_solucion"
+                                    class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors appearance-none">
+                                    <option value="App Web">App Web / Dashboard Centralizado</option>
+                                    <option value="Automatizacion IA">Automatización con Inteligencia Artificial
+                                    </option>
+                                    <option value="Integracion">Integración de APIs y Bases de Datos</option>
+                                    <option value="Otro">Otro (Describir abajo)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">¿Qué
+                                    problema quieres resolver?</label>
+                                <textarea name="problema" rows="4"
+                                    class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors resize-none"
+                                    placeholder="Describe brevemente la necesidad de tu empresa..." required></textarea>
+                            </div>
+
+                            <button type="submit" id="submit-btn"
+                                class="w-full bg-gradient-to-r from-purpleglow to-neon text-white font-bold py-4 rounded-lg hover:shadow-[0_0_20px_rgba(0,240,255,0.4)] transition-all transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                                Enviar Propuesta a Apptuz Digital
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-[#02050a] py-12 relative z-10">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-cube text-neon text-xl"></i>
+                <span class="font-heading font-bold text-xl tracking-wider">APPTUZ DIGITAL</span>
+            </div>
+            <p class="text-gray-500 text-sm">© 2026 Apptuz Digital. Soluciones Tecnológicas de Vanguardia.</p>
+            <div class="flex gap-4 text-sm text-gray-500">
+                <a href="#" class="hover:text-neon transition">Privacidad</a>
+                <a href="#" class="hover:text-neon transition">Términos</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Splash Screen Logic
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.classList.add('splash-hidden');
+                setTimeout(() => splash.remove(), 1000); // Se elimina del DOM después de la animación
+            }, 1800); // 1.8 segundos de portada
+        });
+
+        // Mobile menu toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu on click
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                menu.classList.add('hidden');
+            });
+        });
+
+        // Scroll Reveal Animation
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-scale");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal(); // Trigger on load
+
+        // Change Nav style on scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-lg', 'shadow-neon/5');
+                nav.style.background = 'rgba(5, 11, 20, 0.95)';
+            } else {
+                nav.classList.remove('shadow-lg', 'shadow-neon/5');
+                nav.style.background = 'rgba(5, 11, 20, 0.85)';
+            }
+        });
+
+        // --- Subtle Background Particle Network Animation ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particlesArray;
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 15000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 0.5;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                // Slow movement
+                let directionX = (Math.random() * 0.4) - 0.2;
+                let directionY = (Math.random() * 0.4) - 0.2;
+                let color = '#00F0FF';
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                        + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+
+                    if (distance < (canvas.width / 7) * (canvas.height / 7)) {
+                        opacityValue = 1 - (distance / 20000);
+                        ctx.strokeStyle = 'rgba(0, 240, 255,' + opacityValue * 0.15 + ')';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        // --- Logica del Formulario para Google Sheets ---
+        const form = document.getElementById('contact-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const successMsg = document.getElementById('form-success');
+
+        // Aquí está tu URL exacta de Google Apps Script
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbwFeV1PaBGtLbH98q56jDOoNA7ZPAFJRwmGYB4gLMIq7HPtjLibdOQ_eoykZOiHDk_j/exec';
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            // Cambiar el botón a estado de carga
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Procesando...';
+
+            let requestBody = new FormData(form);
+
+            fetch(scriptURL, { method: 'POST', body: requestBody })
+                .then(response => {
+                    // Mostrar mensaje de éxito y restaurar botón
+                    successMsg.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Enviar Propuesta a Apptuz Digital';
+                })
+                .catch(error => {
+                    alert('Hubo un error al enviar la propuesta. Revisa tu conexión.');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'Enviar Propuesta a Apptuz Digital';
+                });
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+    <!-- Apptuz Miner Game Modal -->
+    <div id="game-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="fixed inset-0 bg-deepbg/95 backdrop-blur-md" onclick="closeGame()"></div>
+
+        <div
+            class="relative w-full max-w-5xl glass-panel border border-neon/30 p-4 md:p-6 flex flex-col items-center max-h-[95vh] overflow-y-auto">
+            <style>
+                #game-container-inner canvas {
+                    width: 100%;
+                    height: auto;
+                    border: 3px solid rgba(255, 255, 255, 0.15);
+                    border-radius: 18px;
+                    background: linear-gradient(180deg, #10233e 0%, #183253 45%, #2c2c2c 46%, #1c1c1c 100%);
+                    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+                    display: block;
+                }
+
+                .game-hud {
+                    display: flex;
+                    gap: 10px;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                    margin-top: 12px;
+                }
+
+                .game-chip {
+                    background: rgba(255, 255, 255, 0.09);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    padding: 6px 12px;
+                    border-radius: 999px;
+                    font-size: 0.85rem;
+                    color: #fff;
+                }
+
+                .game-small {
+                    font-size: 0.8rem;
+                    opacity: 0.8;
+                    margin-top: 10px;
+                    color: #ccc;
+                    text-align: center;
+                }
+
+                .volume-control {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    margin-top: 10px;
+                    background: rgba(0, 240, 255, 0.1);
+                    padding: 5px 15px;
+                    border-radius: 20px;
+                    border: 1px border-neon/20;
+                }
+
+                .volume-control input {
+                    accent-color: #00f0ff;
+                }
+            </style>
+
+            <div class="w-full flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-neon/20 rounded-lg flex items-center justify-center border border-neon/50">
+                        <i class="fa-solid fa-person-digging text-neon"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-heading font-bold text-white leading-none">Minero Deluxe</h3>
+                        <p class="text-[10px] text-neon uppercase font-bold tracking-tighter">Edition Brinca Rocas</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="closeGame()"
+                        class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 transition-colors">
+                        <i class="fa-solid fa-xmark text-white text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="game-container-inner" class="w-full">
+                <canvas id="game" width="960" height="420"></canvas>
+
+                <div class="game-hud">
+                    <div class="game-chip">Puntos: <span id="score">0</span></div>
+                    <div class="game-chip">Récord: <span id="best">0</span></div>
+                    <div class="game-chip">Oro: <span id="gold">0</span></div>
+                    <div class="game-chip">Turbo: <span id="dash">Listo</span></div>
+                    <div class="game-chip">Estado: <span id="status">Listo pa' chambear</span></div>
+                </div>
+
+                <div class="flex flex-col md:flex-row justify-between items-center mt-2 gap-4">
+                    <div class="game-small">
+                        ◀ ▶ Mover | ESPACIO Saltar | SHIFT Turbo | ESC Cerrar
+                    </div>
+
+                    <div class="volume-control">
+                        <i class="fa-solid fa-music text-neon text-xs"></i>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.5"
+                            oninput="updateMusicVolume(this.value)" class="w-24 h-1 cursor-pointer">
+                        <span class="text-[10px] text-neon font-bold" id="volume-percent">50%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="game-music" loop>
+        <source src="Minero 16 Bits.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const gameCanvas = document.getElementById('game');
+        const gameCtx = gameCanvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const bestEl = document.getElementById('best');
+        const goldEl = document.getElementById('gold');
+        const dashEl = document.getElementById('dash');
+        const statusEl = document.getElementById('status');
+        const gameMusic = document.getElementById('game-music');
+
+        const W = gameCanvas.width;
+        const H = gameCanvas.height;
+        const groundY = 335;
+
+        let audioCtx = null;
+        let audioReady = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            audioReady = true;
+
+            // Start background music as well
+            if (gameMusic.paused) {
+                gameMusic.play().catch(e => console.log("Interacción requerida para música"));
+            }
+        }
+
+        function updateMusicVolume(val) {
+            gameMusic.volume = val;
+            document.getElementById('volume-percent').innerText = Math.round(val * 100) + '%';
+        }
+
+        function beep(freq = 440, duration = 0.08, type = 'square', volume = 0.03) {
+            if (!audioReady || !audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.value = volume;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function coinSound() {
+            beep(900, 0.04, 'triangle', 0.02);
+            setTimeout(() => beep(1220, 0.05, 'triangle', 0.018), 35);
+        }
+
+        function dashSound() {
+            beep(250, 0.05, 'sawtooth', 0.03);
+            setTimeout(() => beep(380, 0.07, 'sawtooth', 0.025), 28);
+        }
+
+        const keys = {
+            left: false,
+            right: false,
+            jump: false,
+            dash: false
+        };
+
+        const player = {
+            x: 140,
+            y: groundY - 64,
+            w: 46,
+            h: 64,
+            vx: 0,
+            vy: 0,
+            speed: 4.2,
+            jumpPower: 13.8,
+            gravity: 0.65,
+            grounded: true,
+            facing: 1,
+            anim: 0,
+            dashTime: 0,
+            dashCooldown: 0
+        };
+
+        let obstacles = [];
+        let dusts = [];
+        let coins = [];
+        let score = 0;
+        let gold = 0;
+        let best = Number(localStorage.getItem('minero_best') || 0);
+        let gameOver = false;
+        let gameStarted = false;
+        let spawnTimer = 0;
+        let coinTimer = 0;
+        let worldSpeed = 4.7;
+        let bgScroll = 0;
+        let level = 1;
+        let flashTimer = 0;
+
+        bestEl.textContent = best;
+
+        function initGame() {
+            // No changes needed to canvas dimensions if we use fixed internal res
+            // but we can scale display via CSS
+            resetGame();
+        }
+
+        function resetGame() {
+            obstacles = [];
+            dusts = [];
+            coins = [];
+            score = 0;
+            gold = 0;
+            level = 1;
+            flashTimer = 0;
+            worldSpeed = 4.7;
+            spawnTimer = 0;
+            coinTimer = 40;
+            gameOver = false;
+            player.x = 140;
+            player.y = groundY - player.h;
+            player.vx = 0;
+            player.vy = 0;
+            player.grounded = true;
+            player.dashTime = 0;
+            player.dashCooldown = 0;
+            statusEl.textContent = 'A darle, viejo';
+            scoreEl.textContent = score;
+            goldEl.textContent = gold;
+            dashEl.textContent = 'Listo';
+        }
+
+        function closeGame() {
+            document.getElementById('game-modal').classList.add('hidden');
+            gameStarted = false;
+            gameMusic.pause();
+        }
+
+        function spawnObstacle() {
+            const size = 28 + Math.random() * 34;
+            const typeRoll = Math.random();
+            let type = 'roca';
+            let y = groundY - size;
+            let h = size;
+            let w = size;
+
+            if (typeRoll < 0.22) {
+                type = 'cristal';
+                y = groundY - size - 42;
+                h = size + 42;
+                w = size * 0.88;
+            } else if (typeRoll < 0.36) {
+                type = 'vagon';
+                w = 62 + Math.random() * 24;
+                h = 34;
+                y = groundY - h;
+            }
+
+            obstacles.push({
+                x: W + 20,
+                y,
+                w,
+                h,
+                vx: worldSpeed + Math.random() * 1.8,
+                type,
+                passed: false,
+                spin: Math.random() * Math.PI * 2,
+                bob: Math.random() * Math.PI * 2
+            });
+        }
+
+        function spawnCoinLine() {
+            const amount = 3 + Math.floor(Math.random() * 4);
+            const startX = W + 40;
+            const arc = Math.random() < 0.6;
+            for (let i = 0; i < amount; i++) {
+                coins.push({
+                    x: startX + i * 34,
+                    y: arc ? groundY - 110 - Math.sin(i / Math.max(1, amount - 1) * Math.PI) * 42 : groundY - 72,
+                    w: 18,
+                    h: 18,
+                    vx: worldSpeed + 0.6,
+                    angle: i * 0.6,
+                    taken: false
+                });
+            }
+        }
+
+        function addDust(x, y, n = 5, color = 'dust') {
+            for (let i = 0; i < n; i++) {
+                dusts.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 2.4,
+                    vy: -Math.random() * 2.3 - 0.5,
+                    life: 18 + Math.random() * 12,
+                    size: 2 + Math.random() * 4,
+                    color
+                });
+            }
+        }
+
+        function rectsCollide(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+
+        function activateDash() {
+            if (player.dashCooldown <= 0 && !gameOver && gameStarted) {
+                player.dashTime = 14;
+                player.dashCooldown = 80;
+                dashSound();
+                addDust(player.x + player.w / 2, player.y + player.h - 4, 12, 'spark');
+                statusEl.textContent = 'Turbo minero activado';
+                flashTimer = 8;
+            }
+        }
+
+        function updateDashHud() {
+            if (player.dashCooldown > 0) {
+                dashEl.textContent = Math.ceil(player.dashCooldown / 10) + 's';
+            } else {
+                dashEl.textContent = 'Listo';
+            }
+        }
+
+        function update() {
+            if (!gameStarted) return;
+            if (gameOver) return;
+
+            if (flashTimer > 0) flashTimer--;
+            if (player.dashCooldown > 0) player.dashCooldown--;
+            if (player.dashTime > 0) player.dashTime--;
+            updateDashHud();
+
+            const dashBoost = player.dashTime > 0 ? 3.2 : 0;
+            player.vx = 0;
+            if (keys.left) {
+                player.vx = -(player.speed + dashBoost * 0.65);
+                player.facing = -1;
+            }
+            if (keys.right) {
+                player.vx = player.speed + dashBoost;
+                player.facing = 1;
+            }
+            if (!keys.left && !keys.right && player.dashTime > 0) {
+                player.vx = player.facing * (player.speed + dashBoost * 0.7);
+            }
+
+            player.x += player.vx;
+            player.x = Math.max(24, Math.min(W - player.w - 24, player.x));
+
+            if (keys.jump && player.grounded) {
+                player.vy = -player.jumpPower;
+                player.grounded = false;
+                addDust(player.x + player.w / 2, groundY - 4, 9);
+                beep(520, 0.08, 'square', 0.035);
+                beep(740, 0.06, 'triangle', 0.02);
+            }
+
+            player.vy += player.gravity;
+            player.y += player.vy;
+            if (player.y >= groundY - player.h) {
+                if (!player.grounded && player.vy > 1) {
+                    addDust(player.x + player.w / 2, groundY - 2, 7);
+                    beep(180, 0.04, 'sine', 0.02);
+                }
+                player.y = groundY - player.h;
+                player.vy = 0;
+                player.grounded = true;
+            }
+
+            player.anim += Math.abs(player.vx) * 0.15 + 0.08;
+            bgScroll += worldSpeed * 0.5 + (player.dashTime > 0 ? 1.6 : 0);
+            worldSpeed += 0.0009;
+            spawnTimer--;
+            coinTimer--;
+
+            level = 1 + Math.floor(score / 100);
+            statusEl.textContent = player.dashTime > 0 ? 'Turbo minero activado' : `Nivel ${level} en la mina`;
+
+            if (spawnTimer <= 0) {
+                spawnObstacle();
+                spawnTimer = Math.max(38, 62 + Math.random() * 72 - level * 2.5);
+            }
+
+            if (coinTimer <= 0) {
+                spawnCoinLine();
+                coinTimer = 110 + Math.random() * 90;
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                o.x -= o.vx + (player.dashTime > 0 ? 0.5 : 0);
+                o.spin += 0.05;
+                o.bob += 0.04;
+
+                if (!o.passed && o.x + o.w < player.x) {
+                    o.passed = true;
+                    score += 10;
+                    scoreEl.textContent = score;
+                    beep(680, 0.05, 'triangle', 0.018);
+                }
+
+                if (rectsCollide(player, o)) {
+                    gameOver = true;
+                    statusEl.textContent = 'Uy compa, te estampaste con la roca';
+                    beep(140, 0.12, 'sawtooth', 0.04);
+                    setTimeout(() => beep(90, 0.18, 'sawtooth', 0.03), 80);
+                    if (score > best) {
+                        best = score;
+                        localStorage.setItem('minero_best', best);
+                        bestEl.textContent = best;
+                    }
+                }
+
+                if (o.x + o.w < -40) obstacles.splice(i, 1);
+            }
+
+            for (let i = coins.length - 1; i >= 0; i--) {
+                const c = coins[i];
+                c.x -= c.vx + (player.dashTime > 0 ? 0.4 : 0);
+                c.angle += 0.12;
+                if (rectsCollide(player, c)) {
+                    gold += 1;
+                    score += 5;
+                    goldEl.textContent = gold;
+                    scoreEl.textContent = score;
+                    coinSound();
+                    addDust(c.x + c.w / 2, c.y + c.h / 2, 8, 'gold');
+                    coins.splice(i, 1);
+                    continue;
+                }
+                if (c.x + c.w < -30) coins.splice(i, 1);
+            }
+
+            for (let i = dusts.length - 1; i >= 0; i--) {
+                const d = dusts[i];
+                d.x += d.vx;
+                d.y += d.vy;
+                d.vy += 0.08;
+                d.life -= 1;
+                if (d.life <= 0) dusts.splice(i, 1);
+            }
+        }
+
+        function drawMountain(x, base, width, height) {
+            gameCtx.beginPath();
+            gameCtx.moveTo(x, base);
+            gameCtx.lineTo(x + width / 2, base - height);
+            gameCtx.lineTo(x + width, base);
+            gameCtx.closePath();
+            gameCtx.fill();
+        }
+
+        function drawBackground() {
+            const grad = gameCtx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, flashTimer > 0 ? '#203a5b' : '#10233e');
+            grad.addColorStop(0.55, flashTimer > 0 ? '#28507a' : '#1e3a5f');
+            grad.addColorStop(0.56, '#343434');
+            grad.addColorStop(1, '#171717');
+            gameCtx.fillStyle = grad;
+            gameCtx.fillRect(0, 0, W, H);
+
+            gameCtx.fillStyle = 'rgba(255,255,210,0.12)';
+            gameCtx.beginPath();
+            gameCtx.arc(790, 85, 38, 0, Math.PI * 2);
+            gameCtx.fill();
+
+            gameCtx.fillStyle = 'rgba(255,255,255,0.7)';
+            for (let i = 0; i < 24; i++) {
+                const sx = (i * 97 + 31) % W;
+                const sy = (i * 53 + 17) % 130;
+                gameCtx.fillRect(sx, sy, 2, 2);
+            }
+
+            gameCtx.save();
+            gameCtx.fillStyle = '#1d3350';
+            for (let i = -1; i < 5; i++) {
+                drawMountain(i * 220 - (bgScroll * 0.15 % 220), 220, 240, 80 + (i % 2) * 30);
+            }
+            gameCtx.fillStyle = '#254264';
+            for (let i = -1; i < 6; i++) {
+                drawMountain(i * 180 - (bgScroll * 0.3 % 180), 250, 200, 60 + (i % 3) * 20);
+            }
+            gameCtx.restore();
+
+            gameCtx.fillStyle = '#3b2f21';
+            gameCtx.fillRect(0, groundY, W, H - groundY);
+            gameCtx.fillStyle = '#4b3a28';
+            for (let i = 0; i < W; i += 28) {
+                gameCtx.fillRect(i - (bgScroll % 28), groundY + 22, 18, 6);
+            }
+            gameCtx.fillStyle = '#7c5c38';
+            gameCtx.fillRect(0, groundY - 6, W, 6);
+
+            for (let i = 0; i < 10; i++) {
+                const x = i * 120 - (bgScroll * 0.8 % 120);
+                gameCtx.fillStyle = '#6a4a2d';
+                gameCtx.fillRect(x, groundY - 34, 12, 34);
+                gameCtx.fillStyle = '#8b6a42';
+                gameCtx.fillRect(x + 9, groundY - 22, 10, 22);
+            }
+
+            for (let i = 0; i < 8; i++) {
+                const lanternX = i * 150 - (bgScroll * 0.9 % 150);
+                gameCtx.fillStyle = '#5b4630';
+                gameCtx.fillRect(lanternX, groundY - 110, 8, 74);
+                gameCtx.fillStyle = 'rgba(255,225,120,0.18)';
+                gameCtx.beginPath();
+                gameCtx.ellipse(lanternX + 4, groundY - 45, 20, 36, 0, 0, Math.PI * 2);
+                gameCtx.fill();
+                gameCtx.fillStyle = '#ffd166';
+                gameCtx.fillRect(lanternX - 2, groundY - 54, 12, 12);
+            }
+        }
+
+        function drawPlayer() {
+            const x = player.x;
+            const y = player.y;
+            const step = Math.sin(player.anim) * 4;
+            const lampGlow = 12 + Math.sin(player.anim * 1.8) * 2 + (player.dashTime > 0 ? 6 : 0);
+
+            gameCtx.save();
+
+            if (player.dashTime > 0) {
+                gameCtx.fillStyle = 'rgba(255, 230, 120, 0.14)';
+                for (let i = 0; i < 4; i++) {
+                    gameCtx.beginPath();
+                    gameCtx.ellipse(x - i * 12, y + 34, 20 - i * 3, 10 - i * 1.6, 0, 0, Math.PI * 2);
+                    gameCtx.fill();
+                }
+            }
+
+            gameCtx.fillStyle = 'rgba(255, 235, 140, 0.15)';
+            gameCtx.beginPath();
+            gameCtx.ellipse(x + 30 + player.facing * 10, y + 14, lampGlow * 2.8, lampGlow * 1.5, 0, 0, Math.PI * 2);
+            gameCtx.fill();
+
+            gameCtx.fillStyle = '#f4b400';
+            gameCtx.fillRect(x + 10, y + 8, 26, 12);
+            gameCtx.beginPath();
+            gameCtx.arc(x + 23, y + 8, 14, Math.PI, 0);
+            gameCtx.fill();
+
+            gameCtx.fillStyle = '#ffe082';
+            gameCtx.beginPath();
+            gameCtx.arc(x + 31 + player.facing * 5, y + 14, 5, 0, Math.PI * 2);
+            gameCtx.fill();
+
+            gameCtx.fillStyle = '#d7b899';
+            gameCtx.fillRect(x + 13, y + 22, 20, 18);
+
+            gameCtx.fillStyle = player.dashTime > 0 ? '#f59e0b' : '#ef4444';
+            gameCtx.fillRect(x + 8, y + 38, 30, 16);
+
+            gameCtx.fillStyle = '#1e293b';
+            gameCtx.fillRect(x + 5, y + 54, 14, 10);
+            gameCtx.fillRect(x + 27, y + 54, 14, 10);
+
+            gameCtx.strokeStyle = '#0f172a';
+            gameCtx.lineWidth = 5;
+            gameCtx.beginPath();
+            gameCtx.moveTo(x + 14, y + 54);
+            gameCtx.lineTo(x + 12, y + 64 + step);
+            gameCtx.moveTo(x + 32, y + 54);
+            gameCtx.lineTo(x + 34, y + 64 - step);
+            gameCtx.moveTo(x + 11, y + 42);
+            gameCtx.lineTo(x - 1 + step, y + 50);
+            gameCtx.moveTo(x + 35, y + 42);
+            gameCtx.lineTo(x + 47 - step, y + 48);
+            gameCtx.stroke();
+
+            gameCtx.fillStyle = '#94a3b8';
+            gameCtx.fillRect(x + 40, y + 42, 10, 4);
+            gameCtx.fillRect(x + 48, y + 40, 4, 12);
+
+            gameCtx.restore();
+        }
+
+        function drawObstacle(o) {
+            gameCtx.save();
+            gameCtx.translate(o.x + o.w / 2, o.y + o.h / 2);
+            if (o.type === 'roca') {
+                gameCtx.rotate(o.spin);
+                gameCtx.fillStyle = '#7a7a7a';
+                gameCtx.beginPath();
+                gameCtx.moveTo(-o.w / 2, -o.h / 4);
+                gameCtx.lineTo(-o.w / 4, -o.h / 2);
+                gameCtx.lineTo(o.w / 3, -o.h / 2.4);
+                gameCtx.lineTo(o.w / 2, 0);
+                gameCtx.lineTo(o.w / 4, o.h / 2);
+                gameCtx.lineTo(-o.w / 3, o.h / 2.6);
+                gameCtx.closePath();
+                gameCtx.fill();
+                gameCtx.fillStyle = '#a3a3a3';
+                gameCtx.fillRect(-o.w / 6, -o.h / 8, o.w / 4, o.h / 5);
+            } else if (o.type === 'vagon') {
+                gameCtx.fillStyle = '#6b7280';
+                gameCtx.fillRect(-o.w / 2, -o.h / 2, o.w, o.h);
+                gameCtx.fillStyle = '#9ca3af';
+                gameCtx.fillRect(-o.w / 2 + 8, -o.h / 2 + 6, o.w - 16, 10);
+                gameCtx.fillStyle = '#1f2937';
+                gameCtx.beginPath();
+                gameCtx.arc(-o.w / 4, o.h / 2, 8, 0, Math.PI * 2);
+                gameCtx.arc(o.w / 4, o.h / 2, 8, 0, Math.PI * 2);
+                gameCtx.fill();
+            } else {
+                gameCtx.fillStyle = '#38bdf8';
+                gameCtx.beginPath();
+                gameCtx.moveTo(0, -o.h / 2);
+                gameCtx.lineTo(o.w / 2, -o.h / 7);
+                gameCtx.lineTo(o.w / 4, o.h / 2);
+                gameCtx.lineTo(-o.w / 4, o.h / 2);
+                gameCtx.lineTo(-o.w / 2, -o.h / 7);
+                gameCtx.closePath();
+                gameCtx.fill();
+                gameCtx.fillStyle = 'rgba(255,255,255,0.4)';
+                gameCtx.fillRect(-4, -o.h / 3, 4, o.h / 2);
+            }
+            gameCtx.restore();
+        }
+
+        function drawCoins() {
+            for (const c of coins) {
+                gameCtx.save();
+                gameCtx.translate(c.x + c.w / 2, c.y + c.h / 2);
+                const squeeze = 0.55 + Math.abs(Math.sin(c.angle)) * 0.45;
+                gameCtx.scale(squeeze, 1);
+                gameCtx.fillStyle = '#facc15';
+                gameCtx.beginPath();
+                gameCtx.arc(0, 0, 9, 0, Math.PI * 2);
+                gameCtx.fill();
+                gameCtx.fillStyle = '#fde68a';
+                gameCtx.beginPath();
+                gameCtx.arc(-2, -2, 3, 0, Math.PI * 2);
+                gameCtx.fill();
+                gameCtx.restore();
+            }
+        }
+
+        function drawDust() {
+            for (const d of dusts) {
+                let fill = `rgba(210, 180, 140, ${Math.max(d.life / 30, 0)})`;
+                if (d.color === 'gold') fill = `rgba(250, 204, 21, ${Math.max(d.life / 30, 0)})`;
+                if (d.color === 'spark') fill = `rgba(255, 240, 160, ${Math.max(d.life / 30, 0)})`;
+                gameCtx.fillStyle = fill;
+                gameCtx.beginPath();
+                gameCtx.arc(d.x, d.y, d.size, 0, Math.PI * 2);
+                gameCtx.fill();
+            }
+        }
+
+        function drawOverlay() {
+            if (!gameStarted) {
+                gameCtx.fillStyle = 'rgba(0,0,0,0.35)';
+                gameCtx.fillRect(0, 0, W, H);
+                gameCtx.fillStyle = '#fff';
+                gameCtx.textAlign = 'center';
+                gameCtx.font = 'bold 38px Arial';
+                gameCtx.fillText('⛏️ Dale una tecla y arranca la jornada', W / 2, H / 2 - 34);
+                gameCtx.font = '22px Arial';
+                gameCtx.fillText('Usa flechas para moverte, ESPACIO para brincar y SHIFT para turbo', W / 2, H / 2 + 10);
+                gameCtx.fillText('Junta pepitas y conviértete en leyenda minera', W / 2, H / 2 + 44);
+            }
+
+            if (gameOver) {
+                gameCtx.fillStyle = 'rgba(0,0,0,0.45)';
+                gameCtx.fillRect(0, 0, W, H);
+                gameCtx.fillStyle = '#fff';
+                gameCtx.textAlign = 'center';
+                gameCtx.font = 'bold 52px Arial';
+                gameCtx.fillText('¡Game Over, mi minero!', W / 2, H / 2 - 30);
+                gameCtx.font = '24px Arial';
+                gameCtx.fillText(`Pepitas recogidas: ${gold} | Nivel alcanzado: ${level}`, W / 2, H / 2 + 8);
+                gameCtx.fillText('Presiona ESPACIO para volver al ruedo', W / 2, H / 2 + 44);
+            }
+        }
+
+        function drawScoreInCanvas() {
+            gameCtx.fillStyle = 'rgba(0,0,0,0.24)';
+            gameCtx.fillRect(18, 18, 210, 68);
+            gameCtx.fillStyle = '#fff';
+            gameCtx.font = 'bold 22px Arial';
+            gameCtx.fillText(`Score: ${score}`, 34, 46);
+            gameCtx.font = 'bold 18px Arial';
+            gameCtx.fillText(`Nivel: ${level}  |  Oro: ${gold}`, 34, 72);
+        }
+
+        function render() {
+            drawBackground();
+            drawDust();
+            for (const o of obstacles) drawObstacle(o);
+            drawCoins();
+            drawPlayer();
+            drawScoreInCanvas();
+            drawOverlay();
+        }
+
+        function loop() {
+            update();
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (document.getElementById('game-modal').classList.contains('hidden')) return;
+            initAudio();
+            if (!gameStarted) {
+                gameStarted = true;
+                statusEl.textContent = 'En marcha';
+                beep(420, 0.05, 'triangle', 0.025);
+            }
+
+            if (e.code === 'ArrowLeft') keys.left = true;
+            if (e.code === 'ArrowRight') keys.right = true;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                if (!keys.dash) activateDash();
+                keys.dash = true;
+            }
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (gameOver) {
+                    resetGame();
+                    return;
+                }
+                keys.jump = true;
+            }
+            if (e.code === 'Escape') closeGame();
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowLeft') keys.left = false;
+            if (e.code === 'ArrowRight') keys.right = false;
+            if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') keys.dash = false;
+            if (e.code === 'Space') keys.jump = false;
+        });
+
+        resetGame();
+        loop();
+    </script>
+</body>
+
+</html>
